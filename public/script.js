@@ -1,51 +1,75 @@
 // script.js
-// Connect to the server running on the same host and port
-const socket = io()
+// Socket variable, initially null
+let socket = null
 
+const nameInput = document.getElementById('name-input')
+const joinButton = document.getElementById('join-button')
 const messageContainer = document.getElementById('message-container')
 const messageForm = document.getElementById('send-container')
 const messageInput = document.getElementById('message-input')
+const nameContainer = document.getElementById('name-container')
 
-// 1. Prompt for User Name and Emit 'new-user'
-const name = prompt('What is your name?')
-appendMessage(`**You joined as ${name}**`, 'system')
-socket.emit('new-user', name)
+let userName = null
 
-// --- Server Event Listeners ---
+// --- Join Chat Logic ---
+joinButton.addEventListener('click', () => {
+    const name = nameInput.value.trim()
+    if (name === '') {
+        alert('Please enter a valid name to join the chat.')
+        return
+    }
 
-// 2. Receive a chat message from another user
-socket.on('chat-message', data => {
-    appendMessage(`**${data.name}**: ${data.message}`, 'other')
+    userName = name
+
+    // 1. Connect to the server
+    socket = io()
+
+    // Hide the name input and show the chat form
+    nameContainer.style.display = 'none'
+    messageForm.style.display = 'flex'
+    messageContainer.innerHTML = '' // Clear initial message
+
+    // 2. Emit 'new-user'
+    appendMessage(`**You joined as ${userName}**`, 'system')
+    socket.emit('new-user', userName)
+
+    // --- Server Event Listeners (Must be inside the connection block) ---
+
+    // Receive a chat message from another user
+    socket.on('chat-message', data => {
+        appendMessage(`**${data.name}**: ${data.message}`, 'other')
+    })
+
+    // New user connected
+    socket.on('user-connected', name => {
+        appendMessage(`*${name} connected*`, 'system')
+    })
+
+    // User disconnected
+    socket.on('user-disconnected', name => {
+        appendMessage(`*${name} disconnected*`, 'system')
+    })
+
+    // --- Client Event Handler ---
+
+    // 3. Send message on form submit (Listener is on the message form)
+    messageForm.addEventListener('submit', e => {
+        e.preventDefault() // Stop the page from refreshing
+        const message = messageInput.value
+
+        if (message.trim() === '') return // Do not send empty messages
+
+        // Display your own message immediately
+        appendMessage(`**You**: ${message}`, 'self')
+
+        // Emit the message to the server
+        socket.emit('send-chat-message', message)
+
+        // Clear the input field
+        messageInput.value = ''
+    })
 })
 
-// 3. New user connected
-socket.on('user-connected', name => {
-    appendMessage(`*${name} connected*`, 'system')
-})
-
-// 4. User disconnected
-socket.on('user-disconnected', name => {
-    appendMessage(`*${name} disconnected*`, 'system')
-})
-
-// --- Client Event Handler ---
-
-// 5. Send message on form submit
-messageForm.addEventListener('submit', e => {
-    e.preventDefault() // Stop the page from refreshing
-    const message = messageInput.value
-
-    if (message.trim() === '') return // Do not send empty messages
-
-    // Display your own message immediately
-    appendMessage(`**You**: ${message}`, 'self')
-
-    // Emit the message to the server
-    socket.emit('send-chat-message', message)
-
-    // Clear the input field
-    messageInput.value = ''
-})
 
 // --- Helper Function ---
 

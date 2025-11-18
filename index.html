@@ -4,10 +4,23 @@
     <title>Simple Socket.IO Chat</title>
     <style>
         body { margin: 0; padding-bottom: 3rem; font-family: sans-serif; }
+        #name-container {
+            background: #eee; padding: 10px; border-bottom: 1px solid #ddd;
+            display: flex; gap: 10px;
+        }
+        #name-input {
+            padding: 5px 10px; border: 1px solid #ccc; flex-grow: 1;
+            border-radius: 4px;
+        }
+        #join-button {
+            background: #5cb85c; color: white; border: none; padding: 5px 15px;
+            border-radius: 4px; cursor: pointer;
+        }
         #message-container {
             list-style-type: none; margin: 0; padding: 10px;
             background: #f0f0f0; border-bottom: 1px solid #ddd;
-            height: 80vh; overflow-y: scroll;
+            height: calc(80vh - 40px); /* Adjusted height to account for name bar */
+            overflow-y: scroll;
         }
         #message-container div {
             padding: 5px 10px; border-bottom: 1px solid #eee;
@@ -30,9 +43,14 @@
     </style>
 </head>
 <body>
-<div id="message-container">
+<div id="name-container">
+    <input id="name-input" placeholder="Enter your chat name" />
+    <button id="join-button">Join Chat</button>
 </div>
-<form id="send-container">
+<div id="message-container">
+    <div style="text-align: center; color: red;">**Please enter your name and click 'Join Chat' to begin.**</div>
+</div>
+<form id="send-container" style="display: none;">
     <input id="message-input" autocomplete="off" placeholder="Type your message..." />
     <button id="send-button">Send</button>
 </form>
